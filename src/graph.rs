@@ -114,9 +114,8 @@ impl<'a> canvas::Program<Message, Theme, Renderer> for Graph<'a> {
     ) -> Vec<canvas::Geometry> {
         let cosmic = theme.cosmic();
         let accent_color = Color::from(cosmic.accent_color());
-        let mut accent_color_0_5 = accent_color.clone();
-        accent_color_0_5.a *= 0.5;
-        let bg_component_color = Color::from(cosmic.bg_component_color());
+        let accent_color_0_5 = accent_color.scale_alpha(0.5);
+        let bg_component_color = Color::from(cosmic.background(theme.transparent).component.base);
         let bg_component_divider = Color::from(cosmic.bg_component_divider());
         let on_bg_color = Color::from(cosmic.on_bg_color());
         //TODO: design has radius_s but Canvas does not support clipping with border radius
@@ -231,9 +230,10 @@ impl<'a> canvas::Program<Message, Theme, Renderer> for Graph<'a> {
         );
 
         // Draw Y axis info
+        let left_text_padding = cosmic.space_xxs() as f32;
         text(
             &self.kind.label(0.0),
-            Point::new(max_x, calc_y(0.0)),
+            Point::new(max_x + left_text_padding, calc_y(0.0)),
             Alignment::Left,
             Vertical::Bottom,
             &mut frame,
@@ -248,7 +248,7 @@ impl<'a> canvas::Program<Message, Theme, Renderer> for Graph<'a> {
 
             text(
                 &self.kind.label(value),
-                Point::new(max_x, y),
+                Point::new(max_x + left_text_padding, y),
                 Alignment::Left,
                 Vertical::Center,
                 &mut frame,
@@ -256,7 +256,7 @@ impl<'a> canvas::Program<Message, Theme, Renderer> for Graph<'a> {
         }
         text(
             &self.kind.label(scale_y),
-            Point::new(max_x, calc_y(scale_y)),
+            Point::new(max_x + left_text_padding, calc_y(scale_y)),
             Alignment::Left,
             Vertical::Top,
             &mut frame,
